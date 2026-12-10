@@ -13,3 +13,14 @@ Forward only: entries are added, never edited or removed.
 
 ### Ugly
 - Runs in the same week as syw-health-checker's last stretch.
+
+## v0.0.2 (draft), 2026-12-10: plan drafted
+
+### Good
+- Drafted the [engineering plan](docs/engineering-plan.md): 12 requirements for JIG and 3 for jig-verify, each with a test; five phases; choices with what lost and why. Proof matched to C1.
+
+### Bad
+- Not signed yet.
+
+### Ugly
+- Five phases in seven days is tight, alongside syw-health-checker's last stretch.
