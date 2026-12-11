@@ -1,6 +1,6 @@
 # Engineering plan: JIG
 
-Cut to the Line v0.3, section 8. Draft, 2026-12-10. Needs James Gilbert's agreement and signature before building starts.
+Cut to the Line v0.3, section 8. Signed 2026-12-11.
 
 | Field | Entry |
 | --- | --- |
@@ -18,7 +18,7 @@ Cut to the Line v0.3, section 8. Draft, 2026-12-10. Needs James Gilbert's agreem
 | User test: who tried it, and what happened | Not yet. Planned: James Gilbert runs the tour from a fresh clone, then one peer does the same without help. |
 | Not tested, and known limits | Android (Termux) until it's run there. Entries cut off the end, or a whole history rebuilt and re-signed, can't be detected without an anchor: by design, and stated. |
 | Aftercare: watch, back up, maintain, retire | **Watch:** CI runs the tests on Windows, macOS and Linux on every push; jig-verify checks the demo journals. **Back up:** code on GitHub; a JIG folder's journal is the user's to back up, and the README says so. **Maintain:** rerun tests when Python or `cryptography` updates. **Retire:** archive the repo; journals stay verifiable with jig-verify. |
-| Signed by and date | |
+| Signed by and date | James Gilbert, 2026-12-11, for the plan as written. Given in an AI-assisted session and recorded by the assistant at his instruction. Test results and the user test need their own sign-off. |
 
 ## Requirements
 
