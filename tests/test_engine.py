@@ -112,6 +112,12 @@ class Expressions(unittest.TestCase):
         self.assertIs(self.ev({"and": [False, {"lt": [1, "a"]}]}), False)
         self.assertIs(self.ev({"or": [True, {"lt": [1, "a"]}]}), True)
 
+    def test_deepest_allowed_expression_evaluates(self):
+        deep = True
+        for _ in range(32):
+            deep = {"not": deep}
+        self.assertIs(self.ev(deep), True)
+
     def test_validation(self):
         deep = True
         for _ in range(32):
@@ -145,6 +151,26 @@ class Firing(unittest.TestCase):
         record, facts = engine.run_cycle({}, [r3, r2, r1], obs([("door", "open", True)]))
         self.assertEqual([f["rule"] for f in record["firings"]], [r1["id"], r2["id"], r3["id"]])
         self.assertEqual(facts[("phone", "notify")], "night door")
+
+    def test_restart_lets_a_higher_rule_preempt(self):
+        # low fires first and unlocks high; on the restart high must run before mid.
+        low = rule("low", 1, True, [setv("x", "go", True)])
+        high = rule("high", 9, {"has": ["x", "go"]}, [setv("x", "h", 1)])
+        mid = rule("mid", 5, {"has": ["x", "go"]}, [setv("x", "m", 1)])
+        record, _ = engine.run_cycle({}, [mid, low, high], obs([("me", "x", 1)]))
+        self.assertEqual([f["rule"] for f in record["firings"]], [low["id"], high["id"], mid["id"]])
+
+    def test_only_exactly_true_fires(self):
+        # Kept from the original on purpose: a truthy guard doesn't fire and isn't an error.
+        r = rule("r", 1, {"input": ["d", "s"]}, [setv("a", "b", 1)])
+        record, _ = engine.run_cycle({}, [r], obs([("d", "s", "online")]))
+        self.assertEqual((record["firings"], record["guard_errors"]), ([], []))
+
+    def test_repeated_observed_fact_last_wins(self):
+        # Kept from the original: input and state both see the last value.
+        r = rule("r", 1, True, [setv("a", "seen", {"input": ["d", "s"]})])
+        _, facts = engine.run_cycle({}, [r], obs([("d", "s", 1), ("d", "s", 2)]))
+        self.assertEqual((facts[("d", "s")], facts[("a", "seen")]), (2, 2))
 
     def test_counter_adds_once_per_observation(self):
         add = rule("add", 1, True, [setv("me", "n", {"add": [{"get": ["me", "n"]}, 250]})])
@@ -269,6 +295,19 @@ class Determinism(unittest.TestCase):
         c.setUp()
         here, _ = engine.run_cycle({("me", "water_ml"): 800}, [c.add, c.max], obs([("me", "drank_ml", 400)]))
         self.assertEqual(out, canonical.dumps(here).decode())
+
+    def test_order_of_mixed_capsules_does_not_matter(self):
+        c = Constraints()
+        c.setUp()
+        g = capsule.make("goal", {"name": "g", "done_when": {"has": ["me", "water_ml"]}}, KEY)
+        warn = capsule.make("constraint", dict(c.max["body"], severity="warn", name="w"), KEY)
+        items = [c.add, c.max, g, warn]
+        o = obs([("me", "drank_ml", 400)])
+        first = canonical.dumps(engine.run_cycle({("me", "water_ml"): 800}, items, o)[0])
+        rng = random.Random(7)
+        for _ in range(20):
+            rng.shuffle(items)
+            self.assertEqual(canonical.dumps(engine.run_cycle({("me", "water_ml"): 800}, items, o)[0]), first)
 
     def test_engine_reads_no_clock_or_randomness(self):
         source = (Path(engine.__file__).read_text(encoding="utf-8") + Path(expr.__file__).read_text(encoding="utf-8"))

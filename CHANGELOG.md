@@ -49,3 +49,14 @@ Forward only: entries are added, never edited or removed.
 
 ### Ugly
 - Three of my own test expectations were wrong on the first run (where floats are refused, whether observed facts are kept, and a missing fact in a comparison). The engine matched the original each time, so the tests were fixed and the engine wasn't changed.
+
+## v0.2.1 (draft), 2026-12-11: outside critique
+
+### Good
+- Gemini CLI critiqued P1 and P2 ([evidence](evidence/2026-12-11-gemini-critique-p2.md)). No real bugs. Three fair test gaps closed: deep evaluation, restart preemption, and shuffling mixed capsules.
+
+### Bad
+- Two inherited behaviours surprised the reviewer: truthy guards don't fire, and repeated facts mean last one wins. Both are now pinned by tests and documented.
+
+### Ugly
+- Gemini's top-ranked "crash" was wrong. Every claim has to be checked before acting on it.
