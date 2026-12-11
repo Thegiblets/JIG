@@ -75,3 +75,17 @@ Forward only: entries are added, never edited or removed.
 
 ### Ugly
 - Three tests used the wrong seq numbers on the first run. The code was right; the tests were fixed.
+
+## v0.4.0 (draft), 2026-12-11: phase 4, command line and tour
+
+### Good
+- `python -m jig` with init, new (5 templates), add, retire, observe, state, explain, log, verify, replay and anchor, each tested end to end (R11). Errors give a code and a place, and exit 1.
+- Private keys stay in `<home>/keys/` (0600 files, 0700 folder) and are never printed. The test runs every command, including signing ones, and searches all output and files for the key bytes (R12).
+- `demo/tour.py` runs from a fresh clone, with `--no-pause` for CI.
+- Gemini CLI critique ([evidence](evidence/2026-12-11-gemini-critique-p4.md)) found a real bug: `jig retire ""` retired the only active capsule. Fixed along with 11 smaller points.
+
+### Bad
+- Keys aren't encrypted, and there's no `--json` output or web app. Both are out of scope for the first version.
+
+### Ugly
+- The empty-prefix retire bug got past my own tests and was only caught by the outside review.
