@@ -1,0 +1,40 @@
+name: test
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install cryptography
+      - run: python -m unittest discover -s tests -t . -v
+      - run: python demo/tour.py --no-pause
+
+  # V2 drift guard: the tamper set JIG makes today must be byte for byte the one
+  # jig-verify tests against. If JIG's format changes, this fails until both agree:
+  # on purpose. Regenerate the set into jig-verify and make it pass there first.
+  tamper-set-matches-jig-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: jig
+      - uses: actions/checkout@v4
+        with:
+          repository: Thegiblets/jig-verify
+          path: jig-verify
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install cryptography
+      - run: python jig/tools/make_tamper_set.py fresh
+      - run: diff -r fresh jig-verify/tests/tampered

@@ -89,3 +89,18 @@ Forward only: entries are added, never edited or removed.
 
 ### Ugly
 - The empty-prefix retire bug got past my own tests and was only caught by the outside review.
+
+## v0.5.0 (draft), 2026-12-11: phase 5, jig-verify and CI
+
+### Good
+- [jig-verify](https://github.com/Thegiblets/jig-verify) rebuilt in its own repo: one file, no JIG code (V1). It catches all 25 kinds of tampering at the same entry as JIG (V2), and passes the original's 8 journals and a new one (V3).
+- `tools/make_tamper_set.py` builds the shared tamper set, and `tests/test_tamper_set.py` checks JIG against it.
+- CI on Windows, macOS and Linux with Python 3.11 and 3.13. It runs the tests and the tour, and fails if the tamper set no longer matches jig-verify's byte for byte.
+- Gemini CLI critique ([evidence](evidence/2026-12-11-gemini-critique-p5.md)): six places where jig-verify and JIG disagreed, all fixed, with three new tamper cases.
+
+### Bad
+- jig-verify doesn't check capsule bodies, so a malformed capsule that a trusted author signed passes there but not in JIG. This is documented in its README.
+- CI hasn't run yet: neither repo is on GitHub.
+
+### Ugly
+- Both phases built in one day, well inside the 2026-12-17 stop point, but the user test and sign-off are still to come.
