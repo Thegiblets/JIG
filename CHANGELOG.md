@@ -36,3 +36,16 @@ Forward only: entries are added, never edited or removed.
 
 ### Ugly
 - Built in an AI-assisted session (Claude), working from the original's design documents. A short use record is due under Show Your Working at C1.
+
+## v0.2.0 (draft), 2026-12-11: phase 2, the engine
+
+### Good
+- Condition language (R3): integers only, depth 32, errors returned as values with a path.
+- Rule engine (R4), reject rollback (R5), goals (R6), no clock or randomness (R9).
+- All 55 session records in the original's eight examples are reproduced byte for byte. 1,000 random rule sets finish and give the same bytes in any order, and a separate process gives the same bytes too.
+
+### Bad
+- Runs in memory only. There's no journal yet, so nothing persists (that's P3).
+
+### Ugly
+- Three of my own test expectations were wrong on the first run (where floats are refused, whether observed facts are kept, and a missing fact in a comparison). The engine matched the original each time, so the tests were fixed and the engine wasn't changed.

@@ -11,7 +11,7 @@ JSON values.
 
 import hashlib
 
-from . import canonical, keys, timestamps
+from . import canonical, expr, keys, timestamps
 from .errors import JigError
 
 FORMAT = 1
@@ -84,6 +84,12 @@ def _str(value, path, nonempty=True):
         raise JigError("E_FIELD_TYPE", "must be a non-empty string" if nonempty else "must be a string", path)
 
 
+def _name(value, path):
+    """Names, sources, entities and attributes: 1-200 characters."""
+    if not expr.is_name(value):
+        raise JigError("E_FIELD_VALUE", f"must be 1-{expr.MAX_NAME} characters", path)
+
+
 def _int(value, path):
     if not isinstance(value, int) or isinstance(value, bool):
         raise JigError("E_FIELD_TYPE", "must be an integer", path)
@@ -109,15 +115,15 @@ def _tags(tags):
 
 def _observation(body, path):
     _fields(body, ("name", "at", "source", "facts"), (), path)
-    _str(body["name"], f"{path}.name")
+    _name(body["name"], f"{path}.name")
     timestamps.parse(body["at"], f"{path}.at")
-    _str(body["source"], f"{path}.source", nonempty=False)
+    _name(body["source"], f"{path}.source")
     _list(body["facts"], f"{path}.facts")
     for i, fact in enumerate(body["facts"]):
         here = f"{path}.facts[{i}]"
         _fields(fact, ("e", "a", "v"), ("scope",), here)
-        _str(fact["e"], f"{here}.e")
-        _str(fact["a"], f"{here}.a")
+        _name(fact["e"], f"{here}.e")
+        _name(fact["a"], f"{here}.a")
         if isinstance(fact["v"], (dict, list)):
             raise JigError("E_FIELD_TYPE", "a fact's value must be a string, integer, boolean or null", f"{here}.v")
         _scope(fact, here)
@@ -125,8 +131,9 @@ def _observation(body, path):
 
 def _rule(body, path):
     _fields(body, ("name", "priority", "when", "then"), (), path)
-    _str(body["name"], f"{path}.name")
+    _name(body["name"], f"{path}.name")
     _int(body["priority"], f"{path}.priority")
+    expr.validate(body["when"], f"{path}.when")
     _list(body["then"], f"{path}.then")
     for i, action in enumerate(body["then"]):
         here = f"{path}.then[{i}]"
@@ -143,20 +150,24 @@ def _rule(body, path):
             _fields(target, ("e", "a", "v"), (), f"{here}.set")
         else:
             _fields(target, ("e", "a"), (), f"{here}.unset")
-        _str(target["e"], f"{here}.{verb}.e")
-        _str(target["a"], f"{here}.{verb}.a")
+        _name(target["e"], f"{here}.{verb}.e")
+        _name(target["a"], f"{here}.{verb}.a")
+        if verb == "set":
+            expr.validate(target["v"], f"{here}.set.v")
 
 
 def _constraint(body, path):
     _fields(body, ("name", "must", "severity"), (), path)
-    _str(body["name"], f"{path}.name")
+    _name(body["name"], f"{path}.name")
+    expr.validate(body["must"], f"{path}.must")
     if body["severity"] not in SEVERITIES:
         raise JigError("E_FIELD_VALUE", "severity must be warn or reject", f"{path}.severity")
 
 
 def _goal(body, path):
     _fields(body, ("name", "done_when"), ("deadline",), path)
-    _str(body["name"], f"{path}.name")
+    _name(body["name"], f"{path}.name")
+    expr.validate(body["done_when"], f"{path}.done_when")
     if "deadline" in body:
         timestamps.parse(body["deadline"], f"{path}.deadline")
 

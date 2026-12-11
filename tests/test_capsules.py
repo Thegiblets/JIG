@@ -1,6 +1,6 @@
 """P1 tests: canonical JSON, capsule IDs (R1), signatures and trust (R2).
 
-Test vectors in tests/vectors/original-hydration are capsules written by the
+Test vectors in tests/vectors/original/hydration/capsules are capsules written by the
 original JIG (github.com/JamesTheGiblet/JIG, v0.19.0), signed with its public
 demo author key. Matching them shows the rebuild keeps the same format.
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 from jig import canonical, capsule, keys, timestamps
 from jig.errors import JigError
 
-VECTORS = sorted((Path(__file__).parent / "vectors" / "original-hydration").glob("*.json"))
+VECTORS = sorted((Path(__file__).parent / "vectors" / "original" / "hydration" / "capsules").glob("*.json"))
 ORIGINAL_AUTHOR = "ed25519:74ea3b0f6c85df45d83524fae876d6f435d0941cd95cde60851b397e2aa2ce8d"
 
 KEY_A = keys.from_seed(bytes(range(32)))
