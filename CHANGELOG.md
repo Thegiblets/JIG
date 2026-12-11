@@ -60,3 +60,18 @@ Forward only: entries are added, never edited or removed.
 
 ### Ugly
 - Gemini's top-ranked "crash" was wrong. Every claim has to be checked before acting on it.
+
+## v0.3.0 (draft), 2026-12-11: phase 3, the journal
+
+### Good
+- Hash-chained, engine-signed journal (R7). Every row of the original's tamper table is tested and reported at the right entry: edited, re-hashed, re-signed, re-chained up to an approval, deleted, inserted, reordered, capsule edited or deleted, torn tail, non-canonical line.
+- Replay re-runs every cycle and matches byte for byte (R8). All 8 of the original's journals verify and replay.
+- Authority tied to position (R10): moved approvals, self-granted authors, forged signatures, replayed observations and untrusted capsules are all refused. The last author can't be removed.
+- Anchors catch truncation and a fully re-signed forgery.
+- Gemini CLI critique ([evidence](evidence/2026-12-11-gemini-critique-p3.md)): 4 fixes, including untrusted capsules reaching the store and two error codes that didn't match the original.
+
+### Bad
+- Smaller first version: no OS file lock (a second writer is refused by a size check instead) and no `repair` command (a torn tail is reported, not fixed).
+
+### Ugly
+- Three tests used the wrong seq numbers on the first run. The code was right; the tests were fixed.
